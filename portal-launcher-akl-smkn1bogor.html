@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal Terpadu AKL - SMKN 1 Bogor</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+  body{background:#f1f5f9;color:#1e293b;display:flex;min-height:100vh}
+  aside{width:265px;background:linear-gradient(180deg,#0f172a,#1e3a8a);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:20px;flex-shrink:0}
+  .brand{display:flex;align-items:center;gap:12px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.15);margin-bottom:18px}
+  .logo{width:44px;height:44px;background:#fbbf24;color:#0f172a;font-weight:800;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px}
+  .nav-group{font-size:11px;text-transform:uppercase;color:#93c5fd;margin:14px 0 6px 8px;letter-spacing:.5px}
+  .nav-btn{width:100%;text-align:left;background:transparent;border:none;color:#e2e8f0;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:14px;margin-bottom:4px;transition:.2s;display:flex;align-items:center;justify-content:space-between}
+  .nav-btn:hover{background:rgba(255,255,255,.1)}
+  .nav-btn.active{background:#2563eb;color:#fff;font-weight:600}
+  .dot{width:8px;height:8px;border-radius:50%;background:#64748b;display:inline-block}
+  .dot.connected{background:#4ade80;box-shadow:0 0 6px #4ade80}
+  main{flex:1;display:flex;flex-direction:column;min-width:0}
+  header{background:#fff;padding:14px 24px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+  .container{padding:20px 24px;max-width:1280px;width:100%;flex:1;display:flex;flex-direction:column}
+  .tab{display:none;flex:1;flex-direction:column}.tab.active{display:flex;animation:fadeIn .2s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+  .banner{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:24px;border-radius:16px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+  .grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:20px}
+  .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.04);margin-bottom:16px}
+  .card h4{font-size:13px;color:#64748b;margin-bottom:6px}
+  .card .big{font-size:20px;font-weight:800;color:#0f172a}
+  .btn{background:#1e3a8a;color:#fff;border:none;padding:10px 16px;border-radius:10px;font-weight:600;cursor:pointer;font-size:13px;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{background:#1d4ed8}
+  .btn-outline{background:#fff;color:#1e3a8a;border:1px solid #cbd5e1;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  .btn-outline:hover{background:#f8fafc}
+  input,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:10px;font-size:13px}
+  label{display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:4px}
+  .app-toolbar{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  .iframe-box{flex:1;min-height:680px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center}
+  iframe{width:100%;height:100%;min-height:680px;border:none}
+  .empty-state{text-align:center;padding:40px 20px;max-width:460px}
+  .empty-state h3{margin-bottom:8px;color:#0f172a}
+  .empty-state p{font-size:13px;color:#64748b;margin-bottom:16px;line-height:1.5}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #e2e8f0}
+  th{background:#f8fafc;color:#475569;font-weight:600}
+  .badge{padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;display:inline-block}
+  .b-green{background:#dcfce7;color:#15803d}
+  .b-amber{background:#fef3c7;color:#b45309}
+  @media(max-width:768px){body{flex-direction:column}aside{width:100%}.iframe-box,iframe{min-height:550px}}
+</style>
+</head>
+<body>
+
+<aside>
+  <div>
+    <div class="brand">
+      <div class="logo">AKL</div>
+      <div>
+        <div id="schoolName" style="font-weight:700;font-size:15px">SMKN 1 BOGOR</div>
+        <div id="deptName" style="font-size:12px;color:#bfdbfe">Akuntansi & Keuangan</div>
+      </div>
+    </div>
+    <div class="nav-group">Aplikasi Web Terpisah</div>
+    <button type="button" class="nav-btn active" onclick="openTab('beranda',this)"><span>🏠 Beranda Portal</span></button>
+    <button type="button" class="nav-btn" onclick="openTab('ujian',this)"><span>💻 Ujian Online AKL</span><span id="dot-ujian" class="dot"></span></button>
+    <button type="button" class="nav-btn" onclick="openTab('absenKelas',this)"><span>✅ Absen Kelas</span><span id="dot-absenKelas" class="dot"></span></button>
+    <button type="button" class="nav-btn" onclick="openTab('absenPkl',this)"><span>🏢 Absen PKL</span><span id="dot-absenPkl" class="dot"></span></button>
+    <button type="button" class="nav-btn" onclick="openTab('jurnal',this)"><span>📘 Jurnal Pembelajaran</span><span id="dot-jurnal" class="dot"></span></button>
+    <div class="nav-group">Informasi & Pengaturan</div>
+    <button type="button" class="nav-btn" onclick="openTab('dudi',this)"><span>📍 Lokasi DUDI Mitra</span></button>
+    <button type="button" class="nav-btn" onclick="openTab('jadwal',this)"><span>📅 Jadwal Pelajaran</span></button>
+    <button type="button" class="nav-btn" onclick="openTab('guru',this)"><span>👩‍🏫 Direktori Guru</span></button>
+    <button type="button" class="nav-btn" onclick="openTab('setting',this)"><span>⚙️ Atur Link Apps Script</span></button>
+  </div>
+  <div style="font-size:12px;color:#93c5fd;border-top:1px solid rgba(255,255,255,.15);padding-top:12px">
+    Portal Launcher AKL • <strong>2025/2026</strong>
+  </div>
+</aside>
+
+<main>
+  <header>
+    <div>
+      <h2 id="headerTitle" style="font-size:18px;color:#0f172a">Beranda Portal Terpadu AKL</h2>
+      <p style="font-size:12px;color:#64748b">Jl. Heulang No. 6, Tanah Sareal, Kota Bogor</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button type="button" class="btn-outline" onclick="openTab('setting',document.querySelectorAll('.nav-btn')[8])">⚙️ Kelola Link Aplikasi</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- 1. BERANDA -->
+    <div id="tab-beranda" class="tab active">
+      <div class="banner">
+        <div>
+          <span style="background:rgba(251,191,36,.2);color:#fde047;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700">PORTAL SATU PINTU JURUSAN AKL</span>
+          <h3 style="font-size:22px;margin:8px 0 4px">Pusat Akses Aplikasi Web AKL</h3>
+          <p style="font-size:13px;color:#dbeafe">Buka aplikasi Ujian Online, Absen Kelas, Absen PKL, dan Jurnal Pembelajaran dalam satu dasbor terpadu.</p>
+        </div>
+        <div style="background:rgba(255,255,255,.12);padding:14px 18px;border-radius:12px;text-align:right">
+          <div style="font-size:11px;color:#bfdbfe">Waktu Server</div>
+          <div id="clock" style="font-weight:700;color:#fde047;font-size:14px;margin-top:2px"></div>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="card">
+          <h4>1. Ujian Online AKL</h4>
+          <div id="status-card-ujian" class="big" style="font-size:16px;margin:6px 0">Belum Diatur</div>
+          <button type="button" class="btn" style="width:100%;justify-content:center;margin-top:6px" onclick="openTab('ujian',document.querySelectorAll('.nav-btn')[1])">Buka Aplikasi →</button>
+        </div>
+        <div class="card">
+          <h4>2. Absen Kelas</h4>
+          <div id="status-card-absenKelas" class="big" style="font-size:16px;margin:6px 0">Belum Diatur</div>
+          <button type="button" class="btn" style="width:100%;justify-content:center;margin-top:6px" onclick="openTab('absenKelas',document.querySelectorAll('.nav-btn')[2])">Buka Aplikasi →</button>
+        </div>
+        <div class="card">
+          <h4>3. Absen PKL</h4>
+          <div id="status-card-absenPkl" class="big" style="font-size:16px;margin:6px 0">Belum Diatur</div>
+          <button type="button" class="btn" style="width:100%;justify-content:center;margin-top:6px" onclick="openTab('absenPkl',document.querySelectorAll('.nav-btn')[3])">Buka Aplikasi →</button>
+        </div>
+        <div class="card">
+          <h4>4. Jurnal Pembelajaran</h4>
+          <div id="status-card-jurnal" class="big" style="font-size:16px;margin:6px 0">Belum Diatur</div>
+          <button type="button" class="btn" style="width:100%;justify-content:center;margin-top:6px" onclick="openTab('jurnal',document.querySelectorAll('.nav-btn')[4])">Buka Aplikasi →</button>
+        </div>
+      </div>
+
+      <div class="card" style="border-left:4px solid #f59e0b;background:#fffbeb">
+        <strong style="font-size:14px;color:#92400e">💡 Petunjuk Penggunaan</strong>
+        <p style="font-size:13px;color:#78350f;margin-top:4px;line-height:1.5">
+          Klik tombol <strong>⚙️ Atur Link Apps Script</strong> di menu kiri untuk menempelkan link Web App masing-masing aplikasi yang sudah Anda buat sebelumnya. Setelah disimpan, setiap aplikasi akan otomatis tampil langsung di dalam dasbor ini.
+        </p>
+      </div>
+    </div>
+
+    <!-- 2. TAB APLIKASI TERPISAH (EMBED IFRAME + BUKA TAB BARU) -->
+    <div id="tab-ujian" class="tab">
+      <div class="app-toolbar">
+        <div><strong>💻 Aplikasi Ujian Online AKL</strong> <span style="font-size:12px;color:#64748b">(Tampilan Langsung)</span></div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn-outline" onclick="reloadApp('ujian')">🔄 Muat Ulang</button>
+          <a id="ext-ujian" href="#" target="_blank" class="btn">↗ Buka di Tab Baru</a>
+        </div>
+      </div>
+      <div id="box-ujian" class="iframe-box"></div>
+    </div>
+
+    <div id="tab-absenKelas" class="tab">
+      <div class="app-toolbar">
+        <div><strong>✅ Aplikasi Absen Kelas</strong> <span style="font-size:12px;color:#64748b">(Tampilan Langsung)</span></div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn-outline" onclick="reloadApp('absenKelas')">🔄 Muat Ulang</button>
+          <a id="ext-absenKelas" href="#" target="_blank" class="btn">↗ Buka di Tab Baru</a>
+        </div>
+      </div>
+      <div id="box-absenKelas" class="iframe-box"></div>
+    </div>
+
+    <div id="tab-absenPkl" class="tab">
+      <div class="app-toolbar">
+        <div><strong>🏢 Aplikasi Absen PKL</strong> <span style="font-size:12px;color:#64748b">(Tampilan Langsung)</span></div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn-outline" onclick="reloadApp('absenPkl')">🔄 Muat Ulang</button>
+          <a id="ext-absenPkl" href="#" target="_blank" class="btn">↗ Buka di Tab Baru</a>
+        </div>
+      </div>
+      <div id="box-absenPkl" class="iframe-box"></div>
+    </div>
+
+    <div id="tab-jurnal" class="tab">
+      <div class="app-toolbar">
+        <div><strong>📘 Aplikasi Jurnal Pembelajaran</strong> <span style="font-size:12px;color:#64748b">(Tampilan Langsung)</span></div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn-outline" onclick="reloadApp('jurnal')">🔄 Muat Ulang</button>
+          <a id="ext-jurnal" href="#" target="_blank" class="btn">↗ Buka di Tab Baru</a>
+        </div>
+      </div>
+      <div id="box-jurnal" class="iframe-box"></div>
+    </div>
+
+    <!-- 3. LOKASI DUDI -->
+    <div id="tab-dudi" class="tab">
+      <div class="card">
+        <h3 style="margin-bottom:4px">Direktori Lokasi DUDI Mitra PKL (Wilayah Bogor)</h3>
+        <p style="font-size:13px;color:#64748b;margin-bottom:16px">Daftar instansi pemerintah, perbankan, dan kantor akuntan mitra resmi SMKN 1 Bogor.</p>
+        <div id="gridDudi" class="grid-2"></div>
+      </div>
+    </div>
+
+    <!-- 4. JADWAL PELAJARAN -->
+    <div id="tab-jadwal" class="tab">
+      <div class="card">
+        <h3>Jadwal Mata Pelajaran Produktif AKL</h3>
+        <table>
+          <thead><tr><th>Hari</th><th>Kelas X AKL</th><th>Kelas XI AKL</th><th>Kelas XII AKL</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Senin</strong></td><td>Dasar-Dasar Akuntansi</td><td>Praktikum Akuntansi Jasa</td><td>Praktikum Akuntansi Manufaktur</td></tr>
+            <tr><td><strong>Selasa</strong></td><td>Ekonomi Bisnis</td><td>Akuntansi Keuangan</td><td>Komputer Akuntansi (Accurate)</td></tr>
+            <tr><td><strong>Rabu</strong></td><td>Spreadsheet</td><td>Komputer Akuntansi (MYOB)</td><td>Administrasi Pajak</td></tr>
+            <tr><td><strong>Kamis</strong></td><td>Etika Profesi</td><td>Praktikum Akuntansi Dagang</td><td>Akuntansi Lembaga Pemerintah</td></tr>
+            <tr><td><strong>Jumat</strong></td><td>Perbankan Dasar</td><td>Kewirausahaan</td><td>Persiapan UKK & PKL</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 5. DIREKTORI GURU -->
+    <div id="tab-guru" class="tab">
+      <div class="card">
+        <h3 style="margin-bottom:16px">Direktori Guru Produktif & Wali Kelas AKL</h3>
+        <div id="gridGuru" class="grid-2"></div>
+      </div>
+    </div>
+
+    <!-- 6. PENGATURAN LINK APPS SCRIPT -->
+    <div id="tab-setting" class="tab">
+      <div class="card">
+        <h3 style="margin-bottom:4px">⚙️ Hubungkan Link Google Apps Script yang Sudah Ada</h3>
+        <p style="font-size:13px;color:#64748b;margin-bottom:16px">
+          Tempelkan masing-masing URL Web App Google Apps Script Anda (berakhiran <code>/exec</code>) ke kolom di bawah ini.
+        </p>
+
+        <div class="grid-2">
+          <div>
+            <label>1. Link Web App — Ujian Online AKL</label>
+            <input id="url-ujian" placeholder="https://script.google.com/macros/s/...../exec">
+          </div>
+          <div>
+            <label>2. Link Web App — Absen Kelas</label>
+            <input id="url-absenKelas" placeholder="https://script.google.com/macros/s/...../exec">
+          </div>
+          <div>
+            <label>3. Link Web App — Absen PKL</label>
+            <input id="url-absenPkl" placeholder="https://script.google.com/macros/s/...../exec">
+          </div>
+          <div>
+            <label>4. Link Web App — Jurnal Pembelajaran</label>
+            <input id="url-jurnal" placeholder="https://script.google.com/macros/s/...../exec">
+          </div>
+        </div>
+
+        <div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="btn" onclick="simpanSemuaUrl()">💾 Simpan & Hubungkan Semua Aplikasi</button>
+          <button type="button" class="btn-outline" onclick="resetSemuaUrl()">Reset Link</button>
+        </div>
+
+        <div style="margin-top:16px;padding:12px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;font-size:12px;color:#475569">
+          <strong>Tips Agar Apps Script Bisa Tampil di Dalam Dasbor:</strong><br>
+          Pastikan pada kode <code>doGet()</code> di masing-masing Apps Script Anda sudah ditambahkan baris <code>.setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)</code>. Jika belum ditambahkan, siswa tetap bisa membukanya lewat tombol <strong>↗ Buka di Tab Baru</strong> di pojok kanan atas setiap menu.
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  // ANDA JUGA BISA MENEMPELKAN URL PERMANEN DI SINI AGAR OTOMATIS AKTIF DI SEMUA PERANGKAT SISWA:
+  const DEFAULT_URLS = {
+    ujian: "",       // Contoh: "https://script.google.com/macros/s/AKfycb.../exec"
+    absenKelas: "",  // Tempel link Apps Script Absen Kelas di dalam tanda kutip
+    absenPkl: "",    // Tempel link Apps Script Absen PKL di dalam tanda kutip
+    jurnal: ""       // Tempel link Apps Script Jurnal Pembelajaran di dalam tanda kutip
+  };
+
+  let appUrls = JSON.parse(localStorage.getItem('akl_app_urls')) || { ...DEFAULT_URLS };
+  // Gabungkan dengan DEFAULT_URLS jika diisi di dalam kode
+  Object.keys(DEFAULT_URLS).forEach(k => {
+    if (DEFAULT_URLS[k]) appUrls[k] = DEFAULT_URLS[k];
+  });
+
+  const dataDudi = [
+    {nama:"KPP Pratama Bogor", bidang:"Perpajakan", alamat:"Jl. Ir. H. Juanda No. 62, Bogor Tengah", kuota:"8 Siswa", status:"Tersedia"},
+    {nama:"Bank BJB Cabang Bogor", bidang:"Perbankan", alamat:"Jl. Kapten Muslihat No. 11, Bogor", kuota:"6 Siswa", status:"Tersedia"},
+    {nama:"BPKAD Kota Bogor", bidang:"Keuangan Daerah", alamat:"Jl. Ir. H. Juanda No. 10, Bogor", kuota:"6 Siswa", status:"Tersedia"},
+    {nama:"KAP Drs. H. Suryadi & Rekan", bidang:"Kantor Akuntan Publik", alamat:"Jl. Pajajaran Indah V, Bogor Timur", kuota:"4 Siswa", status:"Terbatas"},
+    {nama:"Perumda Tirta Pakuan", bidang:"BUMD Bogor", alamat:"Jl. Siliwangi No. 121, Bogor Selatan", kuota:"5 Siswa", status:"Tersedia"}
+  ];
+
+  const dataGuru = [
+    {nama:"Dra. Hj. Ratna Komala, M.Pd.", jabatan:"Ketua Program Keahlian AKL", mapel:"Akuntansi Keuangan"},
+    {nama:"Ahmad Fauzi, S.E., Ak.", jabatan:"Wali Kelas XII AKL 1", mapel:"Praktikum Akuntansi Manufaktur"},
+    {nama:"Siti Nurhaliza, S.Pd., M.Ak.", jabatan:"Wali Kelas XI AKL 1", mapel:"Komputer Akuntansi (MYOB/Accurate)"},
+    {nama:"Budi Santoso, S.E.", jabatan:"Koordinator PKL AKL", mapel:"Administrasi Pajak"}
+  ];
+
+  function renderInfo() {
+    document.getElementById('gridDudi').innerHTML = dataDudi.map(d => `
+      <div style="padding:16px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <span style="font-size:12px;color:#2563eb;font-weight:600">${d.bidang}</span>
+          <span class="badge ${d.status==='Tersedia'?'b-green':'b-amber'}">${d.status}</span>
+        </div>
+        <h3 style="font-size:16px;margin-bottom:4px">${d.nama}</h3>
+        <p style="font-size:13px;color:#64748b;margin-bottom:8px">📍 ${d.alamat}</p>
+        <div style="font-size:12px;font-weight:600">Kuota: ${d.kuota}</div>
+      </div>`).join('');
+
+    document.getElementById('gridGuru').innerHTML = dataGuru.map(g => `
+      <div style="padding:14px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc">
+        <strong style="font-size:15px">${g.nama}</strong>
+        <div style="font-size:12px;color:#1d4ed8;font-weight:600;margin:4px 0">${g.jabatan}</div>
+        <small style="color:#64748b">Pengampu: ${g.mapel}</small>
+      </div>`).join('');
+  }
+
+  function renderApps() {
+    const keys = ['ujian', 'absenKelas', 'absenPkl', 'jurnal'];
+    keys.forEach(key => {
+      const url = (appUrls[key] || "").trim();
+      const inputEl = document.getElementById('url-' + key);
+      const dotEl = document.getElementById('dot-' + key);
+      const cardStatus = document.getElementById('status-card-' + key);
+      const extLink = document.getElementById('ext-' + key);
+      const box = document.getElementById('box-' + key);
+
+      if (inputEl) inputEl.value = url;
+
+      if (url && url.startsWith('http')) {
+        if (dotEl) dotEl.classList.add('connected');
+        if (cardStatus) {
+          cardStatus.textContent = "Terhubung ✓";
+          cardStatus.style.color = "#16a34a";
+        }
+        if (extLink) {
+          extLink.href = url;
+          extLink.style.display = "inline-flex";
+        }
+        if (box) {
+          box.innerHTML = `<iframe id="iframe-${key}" src="${url}" allowfullscreen></iframe>`;
+        }
+      } else {
+        if (dotEl) dotEl.classList.remove('connected');
+        if (cardStatus) {
+          cardStatus.textContent = "Belum Diatur";
+          cardStatus.style.color = "#64748b";
+        }
+        if (extLink) extLink.style.display = "none";
+        if (box) {
+          box.innerHTML = `
+            <div class="empty-state">
+              <h3>Link Aplikasi Belum Dimasukkan</h3>
+              <p>Silakan tempelkan URL Google Apps Script untuk menu ini pada halaman pengaturan agar aplikasi tampil langsung di sini.</p>
+              <button type="button" class="btn" onclick="openTab('setting',document.querySelectorAll('.nav-btn')[8])">⚙️ Masukkan Link Sekarang</button>
+            </div>`;
+        }
+      }
+    });
+  }
+
+  function reloadApp(key) {
+    const iframe = document.getElementById('iframe-' + key);
+    if (iframe) iframe.src = iframe.src;
+  }
+
+  function simpanSemuaUrl() {
+    appUrls = {
+      ujian: document.getElementById('url-ujian').value.trim(),
+      absenKelas: document.getElementById('url-absenKelas').value.trim(),
+      absenPkl: document.getElementById('url-absenPkl').value.trim(),
+      jurnal: document.getElementById('url-jurnal').value.trim()
+    };
+    localStorage.setItem('akl_app_urls', JSON.stringify(appUrls));
+    renderApps();
+    alert("Semua link Apps Script berhasil disimpan dan dihubungkan!");
+  }
+
+  function resetSemuaUrl() {
+    if (confirm("Hapus semua link tersimpan?")) {
+      localStorage.removeItem('akl_app_urls');
+      appUrls = { ujian: "", absenKelas: "", absenPkl: "", jurnal: "" };
+      renderApps();
+    }
+  }
+
+  function openTab(id, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    const target = document.getElementById('tab-' + id);
+    if (target) target.classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    if (btn) {
+      btn.classList.add('active');
+      document.getElementById('headerTitle').textContent = btn.querySelector('span').textContent.replace(/^[^\w]+/,'').trim();
+    }
+  }
+
+  function updateClock() {
+    document.getElementById('clock').textContent = new Date().toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+  renderInfo();
+  renderApps();
+</script>
+</body>
+</html>
